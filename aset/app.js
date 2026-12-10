@@ -15,7 +15,46 @@
     tv:{label:'TV',biaya:{'Jakarta':260000,'Bekasi':390000,'Tangerang':390000,'Bintaro':390000,'Cikarang':390000,'Depok':390000,'Bogor':520000,'Sentul':520000,'Serang':520000}}
   };
   var urutanKota=['Jakarta','Bekasi','Depok','Bintaro','Tangerang','Bogor','Sentul','Serang','Karawang','Cikarang','BSD'];
-  var katAktif=null;
+  var katAktif=null, tabAktif=null;
+  // Ketentuan mengikuti tab aktif (Masdan 10 Des 2026 14:16 WIB): tab
+  // Digital Signage tidak menampilkan ketentuan proyektor, dan seterusnya.
+  // Blok ketentuan sumbernya di HTML; yang tidak aktif dikeluarkan dari DOM
+  // supaya teks ketentuan benar-benar hanya kategori aktif. Tanpa tab aktif
+  // semua blok tampil berjudul kategorinya masing-masing.
+  var ketIsi=document.getElementById('ketentuan-isi'),
+      ketJudul=document.getElementById('ketentuan-judul'),
+      ketBlok=ketIsi?[].slice.call(ketIsi.querySelectorAll('[data-ketentuan]')):[],
+      noteTangga=document.getElementById('calc-note-tangga'),
+      noteKetentuan=document.getElementById('calc-note-ketentuan'),
+      catatanHasil=document.getElementById('catatan-hasil');
+  var ketTeks={
+    led:{judul:'Ketentuan sewa LED Videotron',
+      note:'Biaya genset LED tidak masuk total kecuali Anda memilih optionalnya. Ketentuan LED tertulis jelas di bawah ini.',
+      ekor:'Lama pemakaian LED kami konfirmasi waktu chat.'},
+    proyektor:{judul:'Ketentuan sewa Proyektor + Layar',
+      note:'DP 50% dan GR H-1 tidak masuk total otomatis. Paket proyektor pemakaian per hari 8 jam. Ketentuannya tertulis jelas di bawah ini.',
+      ekor:'Paket proyektor pemakaian per hari 8 jam.'},
+    tv:{judul:'Ketentuan sewa TV LED & Touchscreen',
+      note:'DP 50% dan GR H-1 TV tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini.',
+      ekor:'Lama pemakaian TV kami konfirmasi waktu chat.'},
+    signage:{judul:'Ketentuan sewa Digital Signage',
+      note:'DP 50% dan GR H-1 Digital Signage tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini.',
+      ekor:'Lama pemakaian Digital Signage kami konfirmasi waktu chat.'}
+  };
+  var catatanAwal=catatanHasil?catatanHasil.textContent.replace(/Lama pemakaian barang kami konfirmasi waktu chat\.$/,''):'';
+  function syncKetentuan(){
+    var t=tabAktif?ketTeks[tabAktif]:null;
+    if(ketIsi){
+      ketBlok.forEach(function(b){
+        var h=b.querySelector('h3'); if(h)h.hidden=!!t;
+        if(!t||b.dataset.ketentuan===tabAktif)ketIsi.appendChild(b); else if(b.parentNode)b.parentNode.removeChild(b);
+      });
+    }
+    if(ketJudul)ketJudul.textContent=t?t.judul:'Ketentuan sewa Lima Kata Production';
+    if(noteTangga)noteTangga.hidden=tabAktif!=='led';
+    if(noteKetentuan)noteKetentuan.textContent=t?t.note:'DP 50% dan GR H-1 tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini, mengikuti kategori yang Anda klik.';
+    if(catatanHasil)catatanHasil.textContent=catatanAwal+(t?t.ekor:'Lama pemakaian barang kami konfirmasi waktu chat.');
+  }
   function syncKota(items){
     var terpilih=[]; items.forEach(function(el){if(terpilih.indexOf(el.dataset.kat)<0)terpilih.push(el.dataset.kat);});
     var kats=terpilih.length>=2?terpilih:(katAktif?[katAktif]:(terpilih.length?terpilih:['led','proyektor','tv']));
@@ -38,15 +77,20 @@
     var besar=ledItems.some(function(el){return el.dataset.paket>='D';});
     var total=0, garis=[];
     rincian.innerHTML='';
-    if(items.length===0) rincian.appendChild(baris('Belum ada barang dichecklist','—'));
+    if(items.length===0) rincian.appendChild(baris('Belum ada barang yang dipilih','—'));
     items.forEach(function(el){var h=parseInt(el.dataset.harga,10);total+=h;
       rincian.appendChild(baris(el.dataset.nama,rupiah(h)));garis.push('- '+el.dataset.nama+': '+rupiah(h));});
     ['led','proyektor','tv'].forEach(function(kat){
       if(!items.some(function(el){return el.dataset.kat===kat;}))return;
-      var t=transport[kat],nama='Biaya setting & transport '+t.label+' ('+kota.value+')';
+      var t=transport[kat],label=t.label;
+      if(kat==='tv'){var tabTv=items.filter(function(el){return el.dataset.kat==='tv';})
+        .map(function(el){return el.dataset.tab||'tv';});
+        label=tabTv.indexOf('tv')>=0&&tabTv.indexOf('signage')>=0?'TV & Digital Signage':
+          (tabTv.indexOf('signage')>=0?'Digital Signage':'TV');}
+      var nama='Biaya setting & transport '+label+' ('+kota.value+')';
       if(Object.prototype.hasOwnProperty.call(t.biaya,kota.value)){
         var biaya=t.biaya[kota.value];total+=biaya;
-        rincian.appendChild(baris(nama,biaya===0?'Rp0 — Include, tidak ada biaya setting & transport':rupiah(biaya),biaya===0?'gratis':''));
+        rincian.appendChild(baris(nama,biaya===0?'Rp0 — sudah termasuk, tidak ada biaya setting & transport':rupiah(biaya),biaya===0?'gratis':''));
         garis.push('- '+nama+': '+rupiah(biaya));
       }else{
         rincian.appendChild(baris(nama,'tanya WhatsApp — belum masuk total','gratis'));
@@ -90,6 +134,8 @@
       katBtns.forEach(function(b){document.getElementById(b.dataset.panel).hidden=true;
         b.setAttribute('aria-expanded','false');b.setAttribute('aria-pressed','false');});
       katAktif=buka?btn.dataset.kat:null;
+      tabAktif=buka?btn.dataset.panel.replace('panel-',''):null;
+      syncKetentuan();
       if(buka){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.setAttribute('aria-pressed','true');}
       update();
     });
@@ -103,6 +149,7 @@
       badge.setAttribute('aria-label',n+' terpilih');
     });
   }
+  syncKetentuan();
   form.addEventListener('input',update);form.addEventListener('change',update);
   form.addEventListener('submit',function(e){e.preventDefault();});
   update();
