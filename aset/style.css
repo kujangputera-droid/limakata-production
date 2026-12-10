@@ -269,9 +269,33 @@ footer b{color:var(--navy)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .tabel-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:18px}
 table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:.95rem}th{background:var(--tint);color:var(--navy)}td.harga-td{font-weight:800;color:var(--orange-dark);white-space:nowrap}tr:last-child td{border-bottom:0}
-.col{border:1px solid var(--line)} .ketentuan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.ketentuan ul{margin:0;padding-left:20px;color:var(--muted)} .ketentuan li{margin:7px 0}
+.col{border:1px solid var(--line)} .ketentuan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.ketentuan ul{margin:0;padding-left:20px;color:var(--muted)} .ketentuan li{margin:7px 0} .ketentuan h3{margin:0 0 8px;color:var(--navy)} .ketentuan [data-ketentuan]+[data-ketentuan]{margin-top:20px} .calc-note[hidden],.ketentuan h3[hidden]{display:none}
 .links-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.link-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;font-weight:800;color:var(--navy)}.link-card span{display:block;font-weight:600;color:var(--muted);font-size:.9rem;margin-top:5px}.link-card:hover{border-color:var(--orange-dark);color:var(--orange-dark)}
 .foot-links{display:grid;gap:7px}.foot-links a{text-decoration:none;font-weight:600}.foot-links a:hover{color:var(--orange-dark)}
 .btn.disabled{opacity:.55;pointer-events:none;box-shadow:none}
 @media(max-width:960px){.hero-grid{grid-template-columns:1fr}.links-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.links-grid{grid-template-columns:1fr}table{min-width:0}th,td{padding:10px 8px;font-size:.84rem}td.harga-td{white-space:normal}}
+
+/* Menu Produk: hover di desktop, ketuk di HP */
+.nav-produk{position:relative}
+.nav-produk-btn{font:inherit;font-weight:600;font-size:.92rem;color:var(--ink);background:none;border:0;padding:12px;min-height:44px;display:inline-flex;align-items:center;gap:5px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.nav-produk-btn:hover{background:var(--tint);color:var(--orange-dark)}
+.nav-produk-menu{display:none;position:absolute;left:0;top:100%;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;min-width:230px}
+.nav-produk-menu a{display:flex;width:100%;padding:10px 12px;min-height:44px;white-space:normal}
+.nav-produk:hover .nav-produk-menu,.nav-produk:focus-within .nav-produk-menu,.nav-produk.open .nav-produk-menu{display:grid}
+@media (max-width:640px){
+  .nav-produk-btn{padding:12px 4px;font-size:.8rem;letter-spacing:-.01em}
+  .nav-produk-menu{left:0;min-width:0;width:min(280px,calc(100vw - 32px))}
+  .nav-produk-menu a{font-size:.9rem;padding:10px 12px}
+}
+/* Kolom jumlah unit kategori kursi, sofa, meja, aksesoris */
+.qty-opt{display:flex;align-items:center;gap:12px;border:1.5px solid #b9c6d4;border-radius:12px;min-height:56px;padding:11px 14px}
+.qty-opt:hover{border-color:var(--navy)}
+.qty-field{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;font-size:.85rem;color:var(--navy);white-space:nowrap}
+.field .qty-field input{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid #b9c6d4;border-radius:10px;min-height:48px;width:92px;padding:8px 10px;text-align:center}
+.field .qty-field input:hover{border-color:var(--navy)}
+@media (max-width:640px){
+  .qty-opt{flex-wrap:wrap;row-gap:6px}
+  .qty-opt .check-harga{margin-left:0}
+  .qty-field{margin-left:auto}
+}
