@@ -29,16 +29,16 @@
       catatanHasil=document.getElementById('catatan-hasil');
   var ketTeks={
     led:{judul:'Ketentuan sewa LED Videotron',
-      note:'Biaya genset LED tidak masuk total kecuali Anda memilih optionalnya. Ketentuan LED tertulis jelas di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50%. Biaya genset LED belum masuk total. Biaya itu masuk bila Anda memilih gensetnya. Ketentuan LED ada di bawah ini.',
       ekor:'Lama pemakaian LED kami konfirmasi waktu chat.'},
     proyektor:{judul:'Ketentuan sewa Proyektor + Layar',
-      note:'DP 50% dan GR H-1 tidak masuk total otomatis. Paket proyektor pemakaian per hari 8 jam. Ketentuannya tertulis jelas di bawah ini.',
-      ekor:'Paket proyektor pemakaian per hari 8 jam.'},
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Anda memakai paket proyektor ini 8 jam per hari. Rincian ketentuannya ada di bawah ini.',
+      ekor:'Anda memakai paket proyektor ini 8 jam per hari.'},
     tv:{judul:'Ketentuan sewa TV LED & Touchscreen',
-      note:'DP 50% dan GR H-1 TV tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang TV sehari sebelum acara. Rincian ketentuannya ada di bawah ini.',
       ekor:'Lama pemakaian TV kami konfirmasi waktu chat.'},
     signage:{judul:'Ketentuan sewa Digital Signage',
-      note:'DP 50% dan GR H-1 Digital Signage tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang Digital Signage sehari sebelum acara. Rincian ketentuannya ada di bawah ini.',
       ekor:'Lama pemakaian Digital Signage kami konfirmasi waktu chat.'}
   };
   var catatanAwal=catatanHasil?catatanHasil.textContent.replace(/Lama pemakaian barang kami konfirmasi waktu chat\.$/,''):'';
@@ -52,7 +52,7 @@
     }
     if(ketJudul)ketJudul.textContent=t?t.judul:'Ketentuan sewa Lima Kata Production';
     if(noteTangga)noteTangga.hidden=tabAktif!=='led';
-    if(noteKetentuan)noteKetentuan.textContent=t?t.note:'DP 50% dan GR H-1 tidak masuk total otomatis. Ketentuannya tertulis jelas di bawah ini, mengikuti kategori yang Anda klik.';
+    if(noteKetentuan)noteKetentuan.textContent=t?t.note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Rincian ketentuannya ada di bawah ini. Ketentuan yang tampil mengikuti kategori yang Anda buka.';
     if(catatanHasil)catatanHasil.textContent=catatanAwal+(t?t.ekor:'Lama pemakaian barang kami konfirmasi waktu chat.');
   }
   function syncKota(items){
@@ -87,14 +87,14 @@
         .map(function(el){return el.dataset.tab||'tv';});
         label=tabTv.indexOf('tv')>=0&&tabTv.indexOf('signage')>=0?'TV & Digital Signage':
           (tabTv.indexOf('signage')>=0?'Digital Signage':'TV');}
-      var nama='Biaya setting & transport '+label+' ('+kota.value+')';
+      var nama='Biaya pasang & transport '+label+' ('+kota.value+')';
       if(Object.prototype.hasOwnProperty.call(t.biaya,kota.value)){
         var biaya=t.biaya[kota.value];total+=biaya;
-        rincian.appendChild(baris(nama,biaya===0?'Rp0 — sudah termasuk, tidak ada biaya setting & transport':rupiah(biaya),biaya===0?'gratis':''));
+        rincian.appendChild(baris(nama,biaya===0?'Rp0 — tidak ada biaya pasang dan transport':rupiah(biaya),biaya===0?'gratis':''));
         garis.push('- '+nama+': '+rupiah(biaya));
       }else{
-        rincian.appendChild(baris(nama,'tanya WhatsApp — belum masuk total','gratis'));
-        garis.push('- '+nama+': tanya WhatsApp — belum masuk total');
+        rincian.appendChild(baris(nama,'tanya lewat WhatsApp — belum masuk total','gratis'));
+        garis.push('- '+nama+': tanya lewat WhatsApp — belum masuk total');
       }});
     if(ledItems.length>0){
       var level=form.querySelector('input[name="level"]:checked');
@@ -106,8 +106,8 @@
     var hargaGenset=besar?3600000:3000000; gensetHarga.textContent=rupiah(hargaGenset);
     [].slice.call(form.querySelectorAll('.calc-optional:checked')).forEach(function(el){
       var h=el.id==='calc-genset'?hargaGenset:parseInt(el.dataset.harga,10);total+=h;
-      rincian.appendChild(baris(el.dataset.nama,h===0?'FREE':rupiah(h),h===0?'gratis':''));
-      garis.push('- '+el.dataset.nama+': '+(h===0?'FREE':rupiah(h)));});
+      rincian.appendChild(baris(el.dataset.nama,h===0?'Gratis':rupiah(h),h===0?'gratis':''));
+      garis.push('- '+el.dataset.nama+': '+(h===0?'Gratis':rupiah(h)));});
     totalEl.textContent=rupiah(total);
     if(typeof updateBadge==='function')updateBadge();
     if(items.length===0){
@@ -117,8 +117,8 @@
       var teks='Halo Lima Kata Production, saya mau tanya sewa untuk acara saya.\n'
         +'Kota tempat pasang: '+kota.value+'\n'
         +'Rincian dari kalkulator harga:\n'+garis.join('\n')+'\n'
-        +'Total akhir kalkulator: '+rupiah(total)+'\n'
-        +'Mohon info ketersediaan dan penawaran rincinya. Terima kasih.';
+        +'Total dari kalkulator: '+rupiah(total)+'\n'
+        +'Tolong info barangnya tersedia atau tidak, dan penawaran rincinya. Terima kasih.';
       waBtn.href='https://wa.me/6282260605301?text='+encodeURIComponent(teks);
       waBtn.classList.remove('disabled');waBtn.removeAttribute('aria-disabled');
       waTeks.textContent='Kirim Hasil ke WhatsApp';
