@@ -29,16 +29,16 @@
       catatanHasil=document.getElementById('catatan-hasil');
   var ketTeks={
     led:{judul:'Ketentuan sewa LED Videotron',
-      note:'Total kalkulator belum termasuk uang muka (DP) 50%. Biaya genset LED belum masuk total. Biaya itu masuk bila Anda memilih gensetnya. Ketentuan LED ada di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50%. Biaya genset LED belum masuk total. Biaya itu masuk bila Anda memilih gensetnya. Rincian ketentuan LED ada di bagian Ketentuan Sewa di bawah kalkulator ini.',
       ekor:'Lama pemakaian LED kami konfirmasi waktu chat.'},
     proyektor:{judul:'Ketentuan sewa Proyektor + Layar',
-      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Anda memakai paket proyektor ini 8 jam per hari. Rincian ketentuannya ada di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Anda memakai paket proyektor ini 8 jam per hari. Rinciannya ada di bagian Ketentuan Sewa di bawah kalkulator ini.',
       ekor:'Anda memakai paket proyektor ini 8 jam per hari.'},
     tv:{judul:'Ketentuan sewa TV LED & Touchscreen',
-      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang TV sehari sebelum acara. Rincian ketentuannya ada di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang TV sehari sebelum acara. Rinciannya ada di bagian Ketentuan Sewa di bawah kalkulator ini.',
       ekor:'Lama pemakaian TV kami konfirmasi waktu chat.'},
     signage:{judul:'Ketentuan sewa Digital Signage',
-      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang Digital Signage sehari sebelum acara. Rincian ketentuannya ada di bawah ini.',
+      note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang Digital Signage sehari sebelum acara. Rinciannya ada di bagian Ketentuan Sewa di bawah kalkulator ini.',
       ekor:'Lama pemakaian Digital Signage kami konfirmasi waktu chat.'}
   };
   var catatanAwal=catatanHasil?catatanHasil.textContent.replace(/Lama pemakaian barang kami konfirmasi waktu chat\.$/,''):'';
@@ -52,7 +52,7 @@
     }
     if(ketJudul)ketJudul.textContent=t?t.judul:'Ketentuan sewa Lima Kata Production';
     if(noteTangga)noteTangga.hidden=tabAktif!=='led';
-    if(noteKetentuan)noteKetentuan.textContent=t?t.note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Rincian ketentuannya ada di bawah ini. Ketentuan yang tampil mengikuti kategori yang Anda buka.';
+    if(noteKetentuan)noteKetentuan.textContent=t?t.note:'Total kalkulator belum termasuk uang muka (DP) 50% dan biaya pasang sehari sebelum acara. Rinciannya ada di bagian Ketentuan Sewa di bawah kalkulator ini. Ketentuan yang tampil mengikuti kategori yang Anda buka.';
     if(catatanHasil)catatanHasil.textContent=catatanAwal+(t?t.ekor:'Lama pemakaian barang kami konfirmasi waktu chat.');
   }
   function syncKota(items){
