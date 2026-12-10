@@ -4,11 +4,29 @@
   var kota=document.getElementById('calc-kota'), rincian=document.getElementById('rincian'),
       totalEl=document.getElementById('total-akhir'), gensetHarga=document.getElementById('genset-harga'),
       waBtn=document.getElementById('wa-calc'), waTeks=document.getElementById('wa-calc-teks');
+  // Transport mengikuti tabel Global persis per kategori (Masdan 10 Des 2026
+  // 14:07 WIB: "ikuti saja global", pemetaan kota terdekat dibatalkan).
+  // Pilihan kota mengikuti kategori aktif; lintas kategori = gabungan kota
+  // kategori terpilih, kategori yang kotanya tidak ada di tabelnya tampil
+  // tanya WhatsApp untuk kategori itu saja.
   var transport={
     led:{label:'LED',biaya:{'Jakarta':0,'Bekasi':360000,'Depok':360000,'Bintaro':360000,'Tangerang':360000,'Bogor':360000,'Serang':480000,'Karawang':480000}},
     proyektor:{label:'Proyektor',biaya:{'Jakarta':0,'Bintaro':130000,'Tangerang':130000,'BSD':130000,'Bekasi':130000,'Bogor':260000,'Sentul':260000,'Karawang':260000}},
     tv:{label:'TV',biaya:{'Jakarta':260000,'Bekasi':390000,'Tangerang':390000,'Bintaro':390000,'Cikarang':390000,'Depok':390000,'Bogor':520000,'Sentul':520000,'Serang':520000}}
   };
+  var urutanKota=['Jakarta','Bekasi','Depok','Bintaro','Tangerang','Bogor','Sentul','Serang','Karawang','Cikarang','BSD'];
+  var katAktif=null;
+  function syncKota(items){
+    var terpilih=[]; items.forEach(function(el){if(terpilih.indexOf(el.dataset.kat)<0)terpilih.push(el.dataset.kat);});
+    var kats=terpilih.length>=2?terpilih:(katAktif?[katAktif]:(terpilih.length?terpilih:['led','proyektor','tv']));
+    var kotaAda=urutanKota.filter(function(k){return kats.some(function(kat){
+      return Object.prototype.hasOwnProperty.call(transport[kat].biaya,k);});});
+    var sekarang=[].slice.call(kota.options).map(function(o){return o.value;}).join('|');
+    if(sekarang===kotaAda.join('|'))return;
+    var dipilih=kota.value; kota.innerHTML='';
+    kotaAda.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;kota.appendChild(o);});
+    kota.value=kotaAda.indexOf(dipilih)>=0?dipilih:'Jakarta';
+  }
   function rupiah(n){return 'Rp'+n.toLocaleString('id-ID');}
   function baris(nama,nilai,kelas){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
     a.className='nama';a.textContent=nama;b.className='nilai'+(kelas?' '+kelas:'');b.textContent=nilai;
@@ -16,6 +34,7 @@
   function update(){
     var items=[].slice.call(form.querySelectorAll('.calc-item:checked'));
     var ledItems=items.filter(function(el){return el.dataset.kat==='led';});
+    syncKota(items);
     var besar=ledItems.some(function(el){return el.dataset.paket>='D';});
     var total=0, garis=[];
     rincian.innerHTML='';
@@ -37,7 +56,8 @@
       var level=form.querySelector('input[name="level"]:checked');
       if(level&&level.value==='tinggi'){var bl=besar?2400000:1800000;total+=bl;
         rincian.appendChild(baris('Level tinggi 1,5m / 2m',rupiah(bl)));garis.push('- Level tinggi 1,5m / 2m: '+rupiah(bl));}
-      else{rincian.appendChild(baris('Level 50cm / 80cm / 1m','FREE','gratis'));garis.push('- Level 50cm / 80cm / 1m: FREE');}
+      // Level gratis tidak ditulis di rincian/WhatsApp: isinya hanya barang
+      // yang diceklist + optional tercentang + kota + transport + total.
     }
     var hargaGenset=besar?3600000:3000000; gensetHarga.textContent=rupiah(hargaGenset);
     [].slice.call(form.querySelectorAll('.calc-optional:checked')).forEach(function(el){
@@ -45,6 +65,7 @@
       rincian.appendChild(baris(el.dataset.nama,h===0?'FREE':rupiah(h),h===0?'gratis':''));
       garis.push('- '+el.dataset.nama+': '+(h===0?'FREE':rupiah(h)));});
     totalEl.textContent=rupiah(total);
+    if(typeof updateBadge==='function')updateBadge();
     if(items.length===0){
       waBtn.removeAttribute('href');waBtn.classList.add('disabled');waBtn.setAttribute('aria-disabled','true');
       waTeks.textContent='Pilih barang dulu';
@@ -58,6 +79,29 @@
       waBtn.classList.remove('disabled');waBtn.removeAttribute('aria-disabled');
       waTeks.textContent='Kirim Hasil ke WhatsApp';
     }
+  }
+  // Tombol kategori: klik membuka panel kategori itu saja di bawah tombol,
+  // klik tombol aktif lagi menutupnya (toggle). Checklist di panel lain tetap
+  // tercentang dan tetap terhitung, penanda jumlah tampil di tombolnya.
+  var katBtns=[].slice.call(form.querySelectorAll('.kat-btn'));
+  katBtns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var panel=document.getElementById(btn.dataset.panel), buka=panel.hidden;
+      katBtns.forEach(function(b){document.getElementById(b.dataset.panel).hidden=true;
+        b.setAttribute('aria-expanded','false');b.setAttribute('aria-pressed','false');});
+      katAktif=buka?btn.dataset.kat:null;
+      if(buka){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.setAttribute('aria-pressed','true');}
+      update();
+    });
+  });
+  function updateBadge(){
+    katBtns.forEach(function(btn){
+      var panel=document.getElementById(btn.dataset.panel),
+          n=panel.querySelectorAll('.calc-item:checked,.calc-optional:checked').length,
+          badge=btn.querySelector('.kat-badge');
+      badge.hidden=n===0; badge.textContent=n;
+      badge.setAttribute('aria-label',n+' terpilih');
+    });
   }
   form.addEventListener('input',update);form.addEventListener('change',update);
   form.addEventListener('submit',function(e){e.preventDefault();});
