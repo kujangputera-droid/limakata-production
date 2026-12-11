@@ -299,3 +299,27 @@ table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:13px 16p
   .qty-opt .check-harga{margin-left:0}
   .qty-field{margin-left:auto}
 }
+
+/* Foto item + ukuran: tabel kategori dan kalkulator harga */
+.foto-item-note{color:var(--muted);margin:0 0 16px;max-width:46rem}
+.item-cell{display:flex;align-items:center;gap:12px}
+.item-thumb{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none;background:var(--tint)}
+.item-teks{min-width:0}
+.item-nama{display:block;font-weight:700;color:var(--navy);line-height:1.35}
+.item-ukuran{display:block;color:var(--muted);font-size:.83rem;line-height:1.4;margin-top:2px}
+.qty-opt .item-thumb{width:56px;height:56px;border-radius:10px}
+.qty-opt .check-txt{flex:1;min-width:0}
+@media (max-width:640px){
+  .item-cell{gap:10px}
+  .item-thumb{width:60px;height:60px;border-radius:10px}
+  .qty-opt .item-thumb{width:52px;height:52px}
+  .qty-opt .check-txt{flex:1 1 0}
+  .qty-opt .qty-field{flex:1 1 100%;justify-content:flex-end;margin-left:0}
+}
+.tabel-wrap:has(.item-thumb) table{table-layout:fixed}
+.tabel-wrap:has(.item-thumb) th:last-child{width:140px}
+.item-nama,.item-ukuran{overflow-wrap:break-word}
+@media (max-width:640px){
+  .tabel-wrap:has(.item-thumb) th:last-child{width:92px}
+  .tabel-wrap:has(.item-thumb) td.harga-td{font-size:.8rem}
+}
